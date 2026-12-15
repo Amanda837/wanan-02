@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="晚安清单" />
+  <meta name="theme-color" content="#FAF7F2" />
+  <title>晚安清单</title>
+  
+  <!-- 内置桌面图标（同时适配苹果 Apple Touch Icon 与安卓通用 Icon） -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%232C2825'/%3E%3Ccircle cx='128' cy='52' r='6' fill='%23F6D365'/%3E%3Ccircle cx='142' cy='76' r='3.5' fill='%23F6D365' opacity='0.8'/%3E%3Cpath d='M104 44c-24.3 0-44 19.7-44 44s19.7 44 44 44c12.8 0 24.3-5.5 32.3-14.2-4.8 1.5-9.9 2.2-15.3 2.2-26.5 0-48-21.5-48-48 0-11.2 3.8-21.5 10.3-29.7C96.7 43.4 100.3 44 104 44z' fill='%23E07A5F'/%3E%3Cpath d='M72 118l14 14 28-32' stroke='%2381B29A' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%232C2825'/%3E%3Ccircle cx='128' cy='52' r='6' fill='%23F6D365'/%3E%3Ccircle cx='142' cy='76' r='3.5' fill='%23F6D365' opacity='0.8'/%3E%3Cpath d='M104 44c-24.3 0-44 19.7-44 44s19.7 44 44 44c12.8 0 24.3-5.5 32.3-14.2-4.8 1.5-9.9 2.2-15.3 2.2-26.5 0-48-21.5-48-48 0-11.2 3.8-21.5 10.3-29.7C96.7 43.4 100.3 44 104 44z' fill='%23E07A5F'/%3E%3Cpath d='M72 118l14 14 28-32' stroke='%2381B29A' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --text-main: #2C2825;
+      --text-sub: #8A817C;
+      --accent: #E07A5F;
+      --accent-soft: #FCEEE9;
+      --green: #6A994E;
+      --green-soft: #EDF5E8;
+      --blue: #457B9D;
+      --blue-soft: #EBF3F8;
+      --warn: #D62828;
+      --warn-soft: #FDECEC;
+      --border: #EFECE6;
+      --shadow: 0 4px 16px rgba(44, 40, 37, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #EFECE6;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 92px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.06);
+    }
+
+    /* 顶部栏 */
+    header {
+      padding: calc(env(safe-area-inset-top, 16px) + 14px) 20px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .date-title h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .date-title p {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .sim-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s;
+    }
+
+    .sim-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 提示横幅 */
+    .toast-banner {
+      margin: 0 20px 12px;
+      padding: 10px 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 输入卡片 */
+    .input-card {
+      margin: 4px 20px 16px;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .input-card textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text-main);
+      background: transparent;
+      font-family: inherit;
+      min-height: 46px;
+    }
+
+    .input-card textarea::placeholder {
+      color: #B5AFA9;
+    }
+
+    .smart-hint {
+      font-size: 12px;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .smart-hint button {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .date-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      align-items: center;
+    }
+
+    .pill {
+      padding: 5px 11px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill.active {
+      background: var(--text-main);
+      color: #fff;
+      border-color: var(--text-main);
+    }
+
+    .date-picker-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .date-picker-wrap input[type="date"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .add-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .target-label {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .add-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(224, 122, 95, 0.3);
+    }
+
+    .add-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Tab 切换 */
+    .tabs {
+      display: flex;
+      padding: 0 20px;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-sub);
+      padding-bottom: 6px;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tab.active {
+      color: var(--text-main);
+    }
+
+    .tab.active::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 3px;
+    }
+
+    .badge-count {
+      background: var(--border);
+      color: var(--text-sub);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+
+    .tab.active .badge-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* 任务列表 */
+    .task-list {
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+
+    .task-item.done {
+      opacity: 0.58;
+      background: #F6F4F0;
+    }
+
+    .checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid #CFC9C2;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .task-item.done .checkbox {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .checkbox svg {
+      width: 14px;
+      height: 14px;
+      stroke: #fff;
+      stroke-width: 3;
+      fill: none;
+      opacity: 0;
+    }
+
+    .task-item.done .checkbox svg {
+      opacity: 1;
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-text {
+      font-size: 15px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .task-item.done .task-text {
+      text-decoration: line-through;
+      color: var(--text-sub);
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      align-items: center;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .tag-rollover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tag-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      cursor: pointer;
+    }
+
+    .tag-scheduled {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .del-btn {
+      color: #C7C1BA;
+      background: none;
+      border: none;
+      font-size: 16px;
+      padding: 2px 4px;
+      cursor: pointer;
+    }
+
+    /* 未来日程折叠区 */
+    .future-section {
+      margin: 18px 20px 0;
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .future-header {
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--blue);
+      background: #F9FBFD;
+    }
+
+    .future-list {
+      padding: 8px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .future-list.collapsed {
+      display: none;
+    }
+
+    .future-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--bg);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .future-date-badge {
+      font-size: 11px;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-sub);
+      font-size: 14px;
+    }
+
+    /* 底部晚安复盘按钮 */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      padding: 12px 20px calc(env(safe-area-inset-bottom, 12px) + 10px);
+      background: linear-gradient(to top, var(--bg) 80%, rgba(250, 247, 242, 0));
+      display: flex;
+      justify-content: center;
+    }
+
+    .review-btn {
+      width: 100%;
+      background: var(--text-main);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(44, 40, 37, 0.2);
+    }
+
+    /* 弹窗 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 40, 37, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-mask.show {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--card);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 24px 24px 0 0;
+      padding: 22px 20px calc(env(safe-area-inset-bottom, 20px) + 16px);
+      animation: slideUp 0.25s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      flex: 1;
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      flex: 2;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="date-title">
+        <h1 id="headerDate">今天</h1>
+        <p id="headerSub">晚安规划，明早从容</p>
+      </div>
+      <button class="sim-btn" onclick="advanceOneDay()">⏩ 模拟跨天 +1天</button>
+    </header>
+
+    <div class="toast-banner" id="toastBanner">
+      <span id="toastText"></span>
+      <span style="cursor:pointer;font-weight:bold;" onclick="this.parentElement.style.display='none'">✕</span>
+    </div>
+
+    <!-- 输入区 -->
+    <div class="input-card">
+      <textarea id="taskInput" rows="2" placeholder="记下要做的事，支持逗号/换行一次添加多条&#10;例如：闲鱼挂相机、给爸爸买帽子、周天去取干洗衣服"></textarea>
+      
+      <div class="smart-hint" id="smartHint">
+        <span id="smartHintText">检测到日期</span>
+        <button onclick="applyDetectedDate()">应用该日期</button>
+      </div>
+
+      <div class="date-pills">
+        <button class="pill" data-mode="today" onclick="selectTarget('today')">今天</button>
+        <button class="pill active" data-mode="tomorrow" onclick="selectTarget('tomorrow')">明天</button>
+        <button class="pill" data-mode="sunday" onclick="selectTarget('sunday')" id="sundayPill">本周日</button>
+        <div class="date-picker-wrap">
+          <button class="pill" data-mode="custom" id="customDatePill">📅 选日期</button>
+          <input type="date" id="customDateInput" onchange="onCustomDatePick(this.value)" />
+        </div>
+      </div>
+
+      <div class="add-row">
+        <span class="target-label" id="targetDesc">将添加到：明天清单</span>
+        <button class="add-btn" onclick="addTasks()">添加清单</button>
+      </div>
+    </div>
+
+    <!-- 列表切换 -->
+    <div class="tabs">
+      <div class="tab active" id="tabToday" onclick="switchTab('today')">
+        今天清单 <span class="badge-count" id="countToday">0</span>
+      </div>
+      <div class="tab" id="tabTomorrow" onclick="switchTab('tomorrow')">
+        明天计划 <span class="badge-count" id="countTomorrow">0</span>
+      </div>
+    </div>
+
+    <!-- 主任务列表 -->
+    <div class="task-list" id="taskList"></div>
+
+    <!-- 未来预约日程折叠栏 -->
+    <div class="future-section" id="futureSection" style="display:none;">
+      <div class="future-header" onclick="toggleFuture()">
+        <span id="futureTitle">📅 未来预约日程 (0)</span>
+        <span id="futureArrow">▼</span>
+      </div>
+      <div class="future-list" id="futureList"></div>
+    </div>
+
+    <!-- 底部晚安复盘 -->
+    <div class="bottom-bar">
+      <button class="review-btn" onclick="openReviewModal()">🌙 睡前 1 分钟晚安复盘</button>
+    </div>
+  </div>
+
+  <!-- 晚安复盘弹窗 -->
+  <div class="modal-mask" id="reviewModal">
+    <div class="modal-sheet">
+      <div class="modal-title">🌙 今晚小结与明日准备</div>
+      <div class="stat-box">
+        <div class="stat-card">
+          <div class="stat-num" id="statDone">0</div>
+          <div class="stat-label">今日已完成</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statRoll">0</div>
+          <div class="stat-label">将顺延至明天</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statTomorrow">0</div>
+          <div class="stat-label">明日已规划</div>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--text-sub);line-height:1.6;" id="reviewDesc"></p>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal('reviewModal')">继续编辑</button>
+        <button class="btn-primary" onclick="closeModal('reviewModal'); advanceOneDay();">晚安，开启明天 ☀️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 拖延断舍离弹窗 -->
+  <div class="modal-mask" id="staleModal">
+    <div class="modal-sheet">
+      <div class="modal-title">⏳ 这件事已经顺延好几天啦</div>
+      <p style="font-size:14px;color:var(--text-main);margin-bottom:8px;font-weight:600;" id="staleTaskTitle"></p>
+      <p style="font-size:13px;color:var(--text-sub);line-height:1.6;">一直挂在列表里容易产生心理负担，要不要现在做个决定？</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" style="color:var(--warn);" onclick="dropStaleTask()">果断放弃</button>
+        <button class="btn-primary" onclick="splitStaleTask()">拆成5分钟小步</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'goodnight_todo_v2';
+    const WEEK_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+    // 日期工具（统一 YYYY-MM-DD）
+    function formatDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateStr(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(dateStr, days) {
+      const dt = parseDateStr(dateStr);
+      dt.setDate(dt.getDate() + days);
+      return formatDateStr(dt);
+    }
+
+    function diffDays(fromStr, toStr) {
+      const a = parseDateStr(fromStr);
+      const b = parseDateStr(toStr);
+      return Math.round((b - a) / (1000 * 60 * 60 * 24));
+    }
+
+    function getFriendlyDate(dateStr, currentStr) {
+      const diff = diffDays(currentStr, dateStr);
+      const dt = parseDateStr(dateStr);
+      const md = `${dt.getMonth() + 1}月${dt.getDate()}日`;
+      const wk = WEEK_NAMES[dt.getDay()];
+      if (diff === 0) return `今天 (${md} ${wk})`;
+      if (diff === 1) return `明天 (${md} ${wk})`;
+      if (diff === 2) return `后天 (${md} ${wk})`;
+      return `${md} ${wk}`;
+    }
+
+    // 状态初始化
+    let state = loadState();
+    let currentTab = 'today';
+    let targetMode = 'tomorrow';
+    let customDateVal = '';
+    let detectedDateVal = '';
+    let futureCollapsed = false;
+    let activeStaleId = null;
+
+    function loadState() {
+      const realToday = formatDateStr(new Date());
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        // 真实日期推进时自动结算顺延
+        if (parsed.currentDate && diffDays(parsed.currentDate, realToday) > 0) {
+          return processRollover(parsed, realToday);
+        }
+        return parsed;
+      }
+      // 初次示例数据
+      const tmr = addDays(realToday, 1);
+      const sunDiff = (7 - new Date().getDay()) % 7 || 7;
+      const nextSun = addDays(realToday, sunDiff);
+      return {
+        currentDate: realToday,
+        tasks: [
+          { id: 1, text: '在闲鱼上架闲置物品', targetDate: realToday, done: false, rolloverDays: 0, fromScheduled: false },
+          { id: 2, text: '洗头发', targetDate: realToday, done: true, rolloverDays: 0, fromScheduled: false },
+          { id: 3, text: '给爸爸挑一顶保暖帽子', targetDate: tmr, done: false, rolloverDays: 0, fromScheduled: false },
+          { id: 4, text: '去干洗店取外套', targetDate: nextSun, done: false, rolloverDays: 0, fromScheduled: true }
+        ]
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // 核心：跨天自动顺延 + 未来预约到期唤醒
+    function processRollover(data, newDateStr) {
+      let rolledCount = 0;
+      let wokeCount = 0;
+      const updated = [];
+
+      for (const t of data.tasks) {
+        const dayGap = diffDays(t.targetDate, newDateStr);
+        if (dayGap > 0) {
+          // 过去的日期
+          if (!t.done) {
+            rolledCount++;
+            updated.push({
+              ...t,
+              targetDate: newDateStr,
+              rolloverDays: (t.rolloverDays || 0) + dayGap
+            });
+          }
+          // 已完成的旧任务自动归档清理，保持清爽
+        } else if (dayGap === 0) {
+          // 刚好到期
+          if (t.fromScheduled) wokeCount++;
+          updated.push(t);
+        } else {
+          // 未来任务继续保留
+          updated.push(t);
+        }
+      }
+
+      data.currentDate = newDateStr;
+      data.tasks = updated;
+      data._lastBanner = { rolledCount, wokeCount };
+      return data;
+    }
+
+    function advanceOneDay() {
+      const nextDay = addDays(state.currentDate, 1);
+      state = processRollover(state, nextDay);
+      saveState();
+      currentTab = 'today';
+      if (targetMode === 'today' || targetMode === 'tomorrow') {
+        selectTarget(targetMode);
+      } else {
+        updateTargetLabel();
+      }
+      render();
+
+      const { rolledCount, wokeCount } = state._lastBanner || {};
+      const msgs = [];
+      if (rolledCount > 0) msgs.push(`${rolledCount} 件未完成已顺延到今天`);
+      if (wokeCount > 0) msgs.push(`${wokeCount} 件预约日程已到期唤醒`);
+      showToast(msgs.length ? `☀️ 新的一天！${msgs.join('，')}` : `☀️ 已切换到 ${getFriendlyDate(state.currentDate, state.currentDate)}`);
+    }
+
+    function showToast(text) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = text;
+      banner.style.display = 'flex';
+    }
+
+    // 计算本周日/下周日
+    function getUpcomingSunday(baseStr) {
+      const dt = parseDateStr(baseStr);
+      const day = dt.getDay(); // 0 is Sunday
+      const offset = day === 0 ? 7 : (7 - day);
+      return addDays(baseStr, offset);
+    }
+
+    function selectTarget(mode) {
+      targetMode = mode;
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      if (mode === 'custom') {
+        document.getElementById('customDatePill').classList.add('active');
+      } else {
+        const el = document.querySelector(`.pill[data-mode="${mode}"]`);
+        if (el) el.classList.add('active');
+      }
+      updateTargetLabel();
+    }
+
+    function onCustomDatePick(val) {
+      if (!val) return;
+      customDateVal = val;
+      selectTarget('custom');
+    }
+
+    function getResolvedTargetDate() {
+      if (targetMode === 'today') return state.currentDate;
+      if (targetMode === 'tomorrow') return addDays(state.currentDate, 1);
+      if (targetMode === 'sunday') return getUpcomingSunday(state.currentDate);
+      if (targetMode === 'custom' && customDateVal) return customDateVal;
+      return addDays(state.currentDate, 1);
+    }
+
+    function updateTargetLabel() {
+      const sunStr = getUpcomingSunday(state.currentDate);
+      const sunDiff = diffDays(state.currentDate, sunStr);
+      const sunBtn = document.getElementById('sundayPill');
+      sunBtn.textContent = sunDiff === 7 ? '下周日' : '本周日';
+
+      const targetDate = getResolvedTargetDate();
+      document.getElementById('targetDesc').textContent = `将添加到：${getFriendlyDate(targetDate, state.currentDate)}`;
+      document.getElementById('customDateInput').min = state.currentDate;
+    }
+
+    // 自然语言识别周几/后天
+    document.getElementById('taskInput').addEventListener('input', function () {
+      const val = this.value;
+      const hintBox = document.getElementById('smartHint');
+      const detected = detectDateFromText(val, state.currentDate);
+      if (detected && detected !== getResolvedTargetDate()) {
+        detectedDateVal = detected;
+        document.getElementById('smartHintText').textContent = `💡 识别到日期：${getFriendlyDate(detected, state.currentDate)}`;
+        hintBox.style.display = 'flex';
+      } else {
+        hintBox.style.display = 'none';
+      }
+    });
+
+    function detectDateFromText(text, baseStr) {
+      if (/后天/.test(text)) return addDays(baseStr, 2);
+      if (/大后天/.test(text)) return addDays(baseStr, 3);
+      const wkMap = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '日': 0, '天': 0 };
+      const match = text.match(/(下)?(?:周|星期)([一二三四五六日天])/);
+      if (match) {
+        const isNextWeek = Boolean(match[1]);
+        const targetDow = wkMap[match[2]];
+        const curDt = parseDateStr(baseStr);
+        const curDow = curDt.getDay();
+        let diff = (targetDow - curDow + 7) % 7;
+        if (diff === 0) diff = 7;
+        if (isNextWeek && diff < 7) diff += 7;
+        return addDays(baseStr, diff);
+      }
+      return null;
+    }
+
+    function applyDetectedDate() {
+      if (!detectedDateVal) return;
+      customDateVal = detectedDateVal;
+      selectTarget('custom');
+      document.getElementById('smartHint').style.display = 'none';
+    }
+
+    function addTasks() {
+      const input = document.getElementById('taskInput');
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      const targetDate = getResolvedTargetDate();
+      const isScheduled = diffDays(state.currentDate, targetDate) >= 2;
+      const items = raw.split(/[,，、\n]+/).map(s => s.trim()).filter(Boolean);
+
+      items.forEach((text, idx) => {
+        state.tasks.unshift({
+          id: Date.now() + idx,
+          text,
+          targetDate,
+          done: false,
+          rolloverDays: 0,
+          fromScheduled: isScheduled
+        });
+      });
+
+      input.value = '';
+      document.getElementById('smartHint').style.display = 'none';
+      saveState();
+
+      // 自动切换到对应视图方便查看
+      const gap = diffDays(state.currentDate, targetDate);
+      if (gap === 0) currentTab = 'today';
+      else if (gap === 1) currentTab = 'tomorrow';
+      else {
+        futureCollapsed = false;
+        showToast(`📅 已预约至 ${getFriendlyDate(targetDate, state.currentDate)}，到期自动弹出`);
+      }
+
+      render();
+    }
+
+    function toggleTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      task.done = !task.done;
+      saveState();
+      render();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState();
+      render();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      render();
+    }
+
+    function toggleFuture() {
+      futureCollapsed = !futureCollapsed;
+      render();
+    }
+
+    // 拖延 3 天处理
+    function openStaleModal(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      activeStaleId = id;
+      document.getElementById('staleTaskTitle').textContent = `“${task.text}”（已顺延 ${task.rolloverDays} 天）`;
+      document.getElementById('staleModal').classList.add('show');
+    }
+
+    function dropStaleTask() {
+      if (activeStaleId) deleteTask(activeStaleId);
+      closeModal('staleModal');
+    }
+
+    function splitStaleTask() {
+      const task = state.tasks.find(t => t.id === activeStaleId);
+      if (task) {
+        task.text = `【先做5分钟】${task.text.replace(/^【先做5分钟】/, '')}`;
+        task.rolloverDays = 0;
+        saveState();
+        render();
+      }
+      closeModal('staleModal');
+    }
+
+    // 晚安复盘
+    function openReviewModal() {
+      const todayStr = state.currentDate;
+      const tmrStr = addDays(todayStr, 1);
+      const todayTasks = state.tasks.filter(t => t.targetDate === todayStr);
+      const doneCount = todayTasks.filter(t => t.done).length;
+      const rollCount = todayTasks.filter(t => !t.done).length;
+      const tmrCount = state.tasks.filter(t => t.targetDate === tmrStr).length;
+
+      document.getElementById('statDone').textContent = doneCount;
+      document.getElementById('statRoll').textContent = rollCount;
+      document.getElementById('statTomorrow').textContent = tmrCount;
+
+      let desc = `今天一共完成了 ${doneCount} 件事，辛苦啦！`;
+      if (rollCount > 0) desc += `还有 ${rollCount} 件事没做完，别担心，系统会自动帮你搬运到明天清单里。`;
+      else desc += `今日任务全部清零，太棒了！`;
+      document.getElementById('reviewDesc').textContent = desc;
+
+      document.getElementById('reviewModal').classList.add('show');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    function render() {
+      const todayStr = state.currentDate;
+      const tmrStr = addDays(todayStr, 1);
+
+      // 顶部日期
+      const dt = parseDateStr(todayStr);
+      document.getElementById('headerDate').textContent = `${dt.getMonth() + 1}月${dt.getDate()}日 ${WEEK_NAMES[dt.getDay()]}`;
+      updateTargetLabel();
+
+      // 分类任务
+      const todayTasks = state.tasks.filter(t => t.targetDate === todayStr);
+      const tmrTasks = state.tasks.filter(t => t.targetDate === tmrStr);
+      const futureTasks = state.tasks
+        .filter(t => diffDays(todayStr, t.targetDate) >= 2)
+        .sort((a, b) => a.targetDate.localeCompare(b.targetDate));
+
+      document.getElementById('countToday').textContent = todayTasks.filter(t => !t.done).length;
+      document.getElementById('countTomorrow').textContent = tmrTasks.length;
+
+      document.getElementById('tabToday').classList.toggle('active', currentTab === 'today');
+      document.getElementById('tabTomorrow').classList.toggle('active', currentTab === 'tomorrow');
+
+      // 渲染主列表（未完成在前，已完成沉底）
+      const activeList = (currentTab === 'today' ? todayTasks : tmrTasks)
+        .slice()
+        .sort((a, b) => Number(a.done) - Number(b.done));
+
+      const listEl = document.getElementById('taskList');
+      if (activeList.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">${currentTab === 'today' ? '今天暂时没有待办，享受轻松时刻 ✨' : '明天还是空的，睡前写几件小事吧 🌙'}</div>`;
+      } else {
+        listEl.innerHTML = activeList.map(t => {
+          let tags = '';
+          if (t.rolloverDays >= 3 && !t.done) {
+            tags += `<span class="tag tag-warn" onclick="openStaleModal(${t.id})">🔥 已顺延 ${t.rolloverDays} 天 · 点我处理</span>`;
+          } else if (t.rolloverDays > 0) {
+            tags += `<span class="tag tag-rollover">⏳ 顺延第 ${t.rolloverDays} 天</span>`;
+          }
+          if (t.fromScheduled && t.targetDate === todayStr) {
+            tags += `<span class="tag tag-scheduled">📅 提前预约到期</span>`;
+          }
+          return `
+            <div class="task-item ${t.done ? 'done' : ''}">
+              <div class="checkbox" onclick="toggleTask(${t.id})">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+              <div class="task-body">
+                <div class="task-text">${escapeHtml(t.text)}</div>
+                ${tags ? `<div class="task-meta">${tags}</div>` : ''}
+              </div>
+              <button class="del-btn" onclick="deleteTask(${t.id})">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 渲染未来日程折叠区
+      const futureSec = document.getElementById('futureSection');
+      if (futureTasks.length > 0) {
+        futureSec.style.display = 'block';
+        document.getElementById('futureTitle').textContent = `📅 未来预约日程 (${futureTasks.length})`;
+        document.getElementById('futureArrow').textContent = futureCollapsed ? '▶' : '▼';
+        const fList = document.getElementById('futureList');
+        fList.classList.toggle('collapsed', futureCollapsed);
+        fList.innerHTML = futureTasks.map(t => {
+          const leftDays = diffDays(todayStr, t.targetDate);
+          return `
+            <div class="future-item">
+              <div>
+                <span class="future-date-badge">${getFriendlyDate(t.targetDate, todayStr)} · ${leftDays}天后</span>
+                <span>${escapeHtml(t.text)}</span>
+              </div>
+              <button class="del-btn" onclick="deleteTask(${t.id})">✕</button>
+            </div>
+          `;
+        }).join('');
+      } else {
+        futureSec.style.display = 'none';
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    render();
+  </script>
+</body>
+</html>
